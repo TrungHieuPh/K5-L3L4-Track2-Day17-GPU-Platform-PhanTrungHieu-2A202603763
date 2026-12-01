@@ -26,7 +26,7 @@ from lab.common import DATA
 
 IMAGE_SIZE = 64          # the camera crop size used at the sorting station
 BATCH_SIZE = 16
-INFER_BATCH = 16
+INFER_BATCH = 32
 NUM_WORKERS = 0
 MEAN, STD = (0.491, 0.482, 0.447), (0.247, 0.243, 0.262)
 
@@ -46,6 +46,7 @@ class ParcelImages(torch.utils.data.Dataset):
 
 
 def build_model() -> torch.nn.Module:
+    torch.backends.cudnn.benchmark = True
     return torchvision.models.resnet18(num_classes=10)
 
 
@@ -66,22 +67,43 @@ def infer_loader():
 def train_one_epoch(model, opt, loader, device) -> list[float]:
     model.train()
     losses = []
+
     for step, (x, y) in enumerate(loader):
         x, y = x.to(device), y.to(device)
+
         loss = F.cross_entropy(model(x), y)
+
         opt.zero_grad()
         loss.backward()
         opt.step()
-        losses.append(loss.item())
+
+        # Giữ loss trên GPU, không đồng bộ CPU ở từng batch.
+        losses.append(loss.detach())
+
+        # Chỉ đồng bộ để in log mỗi 100 batch.
         if step % 100 == 0:
-            print(f"  step {step:4d}  loss {np.mean(losses[-100:]):.3f}")
-    return losses
+            recent_loss = torch.stack(losses[-100:]).mean().item()
+            print(f"  step {step:4d}  loss {recent_loss:.3f}")
+
+    # Chỉ chuyển toàn bộ loss về CPU một lần ở cuối epoch.
+    return torch.stack(losses).cpu().tolist()
+
 
 
 def prepare_for_inference(model, device):
-    return model.to(device).eval()
+    return model.to(device).to(
+        memory_format=torch.channels_last
+    ).eval()
+
 
 
 @torch.no_grad()
 def infer_step(model, x):
-    return model(x)
+    x = x.contiguous(memory_format=torch.channels_last)
+
+    with torch.autocast(
+        device_type="cuda",
+        dtype=torch.float16,
+        enabled=x.is_cuda,
+    ):
+        return model(x)

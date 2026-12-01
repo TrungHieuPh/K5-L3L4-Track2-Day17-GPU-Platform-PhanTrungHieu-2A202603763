@@ -7,13 +7,13 @@
     "max": 6,
     "got": 6
   },
-  "s1.infer speed-up 1.08× (floor 2.0× for NVIDIA GeForce GTX 1650 Ti)": {
+  "s1.infer speed-up 1.65× (floor 2.0× for NVIDIA GeForce GTX 1650 Ti)": {
     "max": 8,
-    "got": 4
+    "got": 7
   },
-  "s1.train speed-up 1.06×, loss not worse": {
+  "s1.train speed-up 1.31×, loss not worse": {
     "max": 4,
-    "got": 2
+    "got": 4
   },
   "s1.timings internally consistent": {
     "max": 2,
@@ -64,7 +64,7 @@
     "got": 12
   },
   "total": [
-    59,
+    64,
     67
   ]
 }

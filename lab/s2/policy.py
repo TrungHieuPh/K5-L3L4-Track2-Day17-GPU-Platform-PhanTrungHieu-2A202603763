@@ -93,3 +93,8 @@ def policy_queue(obs: Obs, mem: dict) -> int:
 
     desired = max(MIN_WORKERS, min(desired, MAX_WORKERS))
     return int(desired)
+
+POLICIES = {
+    "cpu": policy_cpu,
+    "queue": policy_queue,
+}
