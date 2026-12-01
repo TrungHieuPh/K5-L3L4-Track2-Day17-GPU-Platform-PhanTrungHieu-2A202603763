@@ -1,0 +1,11 @@
+{
+  "source": "bench_train_sync.json",
+  "gpu": "NVIDIA GeForce GTX 1650 Ti",
+  "valid": true,
+  "X_gpu_img_s": 1568.880686779991,
+  "batch": 16,
+  "p50_ms": 5.053299999417504,
+  "p95_ms": 7.751050000661053,
+  "T_cold_s": 0.1466617000005499,
+  "time": 1796139477.145233
+}

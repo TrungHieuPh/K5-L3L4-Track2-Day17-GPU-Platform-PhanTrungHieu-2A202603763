@@ -50,15 +50,46 @@ def policy_cpu(obs: Obs, mem: dict) -> int:
 
 
 def policy_queue(obs: Obs, mem: dict) -> int:
-    """TODO (section 2, stage 6): scale on the work that is waiting, not on CPU.
+    """Scale based on queued work and its recent growth."""
+    current = obs.ready + obs.starting
+    capacity = max(obs.capacity, 1e-6)
 
-    Things a good answer thinks about (no formula given on purpose):
-      * how much work one worker clears per decision interval
-      * workers that are still starting will help soon, but not now
-      * a burst that lasts less than one cold start
-      * scaling down too eagerly, then paying the cold start again
-    """
-    raise NotImplementedError("TODO: section 2, stage 6")
+    # Estimate how quickly the queue is growing.
+    previous_waiting = mem.get("prev_waiting")
+    previous_t = mem.get("prev_t")
 
+    growth_rate = 0.0
+    if previous_waiting is not None and previous_t is not None:
+        elapsed = max(obs.t - previous_t, 1.0)
+        growth_rate = max(
+            0.0,
+            (obs.waiting - previous_waiting) / elapsed,
+        )
 
-POLICIES = {"cpu": policy_cpu, "queue": policy_queue}
+    mem["prev_waiting"] = obs.waiting
+    mem["prev_t"] = obs.t
+
+    # Forecast queue growth, capped at 10 seconds.
+    forecast_horizon = 20.0 if obs.cold_s <= 10.0 else 10.0
+    projected_waiting = (
+        obs.waiting + growth_rate * forecast_horizon
+    )
+
+    needed = math.ceil(
+        projected_waiting / (capacity * DECIDE_EVERY)
+    )
+    desired = max(MIN_WORKERS, needed)
+
+    # Starting workers will help soon.
+    desired = max(desired, obs.starting)
+
+    # Delay scale-down when the queue just drained.
+    if obs.waiting == 0:
+        mem["idle_cycles"] = mem.get("idle_cycles", 0) + 1
+        if mem["idle_cycles"] < 3:
+            desired = max(desired, current)
+    else:
+        mem["idle_cycles"] = 0
+
+    desired = max(MIN_WORKERS, min(desired, MAX_WORKERS))
+    return int(desired)

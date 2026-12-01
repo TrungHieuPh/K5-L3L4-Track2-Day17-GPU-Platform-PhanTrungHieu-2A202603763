@@ -1,0 +1,110 @@
+{
+  "time": 1796139593.9928193,
+  "matrix": {
+    "n": 8,
+    "seconds": {
+      "w1/sequential": 2.8902667999991536,
+      "w1/threads": 2.9441876000000775,
+      "w1/processes": 1.0464292000006026,
+      "w1/async": 2.8401679999997214,
+      "w2/sequential": 1.373627299999498,
+      "w2/threads": 0.18285850000029313,
+      "w2/processes": 0.6658606000000873,
+      "w2/async": 1.3713047999999617,
+      "w3/sequential": 7.706646399999954,
+      "w3/threads": 0.8708660000002055,
+      "w3/processes": 1.3784507000000303,
+      "w3/async": 0.8462195999991309
+    },
+    "time": 1796135034.7599814,
+    "fingerprint": {
+      "python": "3.14.3",
+      "os": "Windows 11",
+      "machine": "AMD64",
+      "cpu_count": 12,
+      "node_hash": "5c745a8c841e",
+      "time": 1796135034.859812,
+      "nvidia_smi": {
+        "name": "NVIDIA GeForce GTX 1650 Ti",
+        "driver": "581.15",
+        "memory": "4096 MiB",
+        "uuid_hash": "0213b8c04911"
+      },
+      "torch": null
+    },
+    "predictions_sha": "c90361dc24b27c79",
+    "predictions_mtime": 1796134798.60882
+  },
+  "scale_w1_processes": {
+    "w": "w1",
+    "mode": "processes",
+    "seconds": {
+      "1": 3.124809699999787,
+      "2": 1.8454916000000594,
+      "4": 1.1870126000003438,
+      "8": 1.0744095000000016
+    },
+    "time": 1796135145.849948,
+    "fingerprint": {
+      "python": "3.14.3",
+      "os": "Windows 11",
+      "machine": "AMD64",
+      "cpu_count": 12,
+      "node_hash": "5c745a8c841e",
+      "time": 1796135145.9626505,
+      "nvidia_smi": {
+        "name": "NVIDIA GeForce GTX 1650 Ti",
+        "driver": "581.15",
+        "memory": "4096 MiB",
+        "uuid_hash": "0213b8c04911"
+      },
+      "torch": null
+    }
+  },
+  "shard": {
+    "n": 4,
+    "total": 6000,
+    "processed_once": 6000,
+    "duplicates": 0,
+    "missing": 0,
+    "per_worker": {
+      "0": 1546,
+      "1": 1529,
+      "2": 1418,
+      "3": 1507
+    },
+    "per_worker_s": {
+      "0": 0.8715334000007715,
+      "1": 0.8596892000005028,
+      "2": 0.7970514000007825,
+      "3": 0.8428600000006554
+    },
+    "wall_s": 1.499908200000391,
+    "imbalance": 1.0306666666666666,
+    "time": 1796135345.592278
+  },
+  "autoscale_cpu_sim": {
+    "seed": 1942,
+    "cold_s": 0.1466617000005499,
+    "p95_wait_s": 186,
+    "slo_violation_rate": 0.9618427175430433,
+    "worker_seconds": 271.0,
+    "late_task_seconds": 197099.0,
+    "cost": 39690.8,
+    "scale_changes": 0,
+    "served": 2149,
+    "time": 1796139587.3414178
+  },
+  "autoscale_queue_sim": {
+    "seed": 1942,
+    "cold_s": 0.1466617000005499,
+    "p95_wait_s": 5,
+    "slo_violation_rate": 0.9399720800372267,
+    "worker_seconds": 310.0,
+    "late_task_seconds": 5100.0,
+    "cost": 1330.0,
+    "scale_changes": 11,
+    "served": 2149,
+    "time": 1796139590.3426104
+  }
+}

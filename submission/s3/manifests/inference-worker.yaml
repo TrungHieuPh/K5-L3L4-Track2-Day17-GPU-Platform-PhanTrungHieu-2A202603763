@@ -1,0 +1,46 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: parcel-inference-worker
+  labels:
+    app: parcel-inference-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: parcel-inference-worker
+  template:
+    metadata:
+      labels:
+        app: parcel-inference-worker
+    spec:
+      containers:
+        - name: inference-worker
+          image: parcel-inference-worker:design
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: "1"
+              memory: "2Gi"
+              nvidia.com/gpu: 1
+            limits:
+              cpu: "2"
+              memory: "4Gi"
+              nvidia.com/gpu: 1
+          startupProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - "import os,sys; sys.exit(0 if os.path.exists('/tmp/model-ready') else 1)"
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - "import os,sys; sys.exit(0 if os.path.exists('/tmp/model-ready') else 1)"
+            periodSeconds: 5
+            failureThreshold: 3

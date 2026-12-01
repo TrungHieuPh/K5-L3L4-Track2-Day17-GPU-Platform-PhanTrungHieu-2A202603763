@@ -1,0 +1,62 @@
+# Section 3 · machine-readable half of your design. The checker recomputes every number here.
+# Your DESIGN file (Markdown, PDF, slides, a drawn diagram — your choice) explains WHY.
+app:
+  name: "Parcel Image Classification"
+  one_line: "He thong phan loai anh kien hang bang ResNet-18 cho mot doanh nghiep."
+load:
+  peak_rps: 2
+  peak_to_avg: 2
+  slo_p95_ms: 5000
+  assumption_why: "Gia dinh workload demo cho mot doanh nghiep, tai thap. Peak 2 requests/s va SLO p95 5 giay la muc tieu thiet ke, chua phai ket qua benchmark."
+tiers:
+  - name: "api"
+    kind: "Deployment"
+    bound: "cpu"
+    load_share: 1.0
+    per_replica_rps: 10
+    target_util: 0.7
+    replicas_peak: 1
+    replicas_min: 1
+    latency_s: 0.05
+    in_flight: 0.1
+    cold_start_s: 5
+    scale_signal: "cpu"
+    gpu: {type: none, per_replica: 0, sharing: none}
+
+  - name: "inference-worker"
+    kind: "Deployment"
+    bound: "gpu"
+    load_share: 1.0
+    per_replica_rps: 313.7761373559982
+    target_util: 0.7
+    replicas_peak: 1
+    replicas_min: 1
+    latency_s: 0.007751
+    in_flight: 0.015502
+    cold_start_s: 0.1466617000005499
+    scale_signal: "queue_depth"
+    gpu: {type: nvidia, per_replica: 1, sharing: dedicated}
+evidence:
+  from_s1:
+    X_gpu_img_s: 1568.880686779991
+    T_cold_s: 0.1466617000005499
+  from_s2:
+    queue_policy_p95_wait_s: 5
+    cpu_policy_p95_wait_s: 186
+cost:
+  gpu_hour_usd: 0.35
+  gpu_hours_per_day_min: 24
+  gpu_hours_per_day_peak: 24
+  usd_per_1k_requests: 0.04861
+failure_modes:
+  - what: "GPU worker bi crash khi dang phan loai anh"
+    detect: "Kubernetes readiness probe va worker health check"
+    respond: "Khoi dong replica thay the va retry tac vu chua hoan thanh"
+
+  - what: "Queue tang cao khi nhieu request gui cung luc"
+    detect: "Theo doi queue depth va p95 waiting time"
+    respond: "Scale GPU worker theo queue depth va gioi han request moi"
+
+  - what: "Model ResNet-18 khong load duoc"
+    detect: "Readiness probe khong thanh cong sau thoi gian khoi tao"
+    respond: "Khong cho worker nhan traffic, ghi log va retry co gioi han"

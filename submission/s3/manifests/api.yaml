@@ -1,0 +1,31 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: parcel-api
+  labels:
+    app: parcel-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: parcel-api
+  template:
+    metadata:
+      labels:
+        app: parcel-api
+    spec:
+      containers:
+        - name: api
+          image: parcel-api:design
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1"
+              memory: "512Mi"
