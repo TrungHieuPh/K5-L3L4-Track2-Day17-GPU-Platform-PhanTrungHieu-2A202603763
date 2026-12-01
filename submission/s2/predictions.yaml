@@ -1,0 +1,8 @@
+# Section 2 · write this BEFORE `python run.py s2 matrix`. The run records when this file was saved.
+# check local suggests a worker count. Choose 8 below before you predict.
+# matrix uses this count; an explicit --n must match it. Do not edit after measuring.
+# A number and one sentence of why. Wrong predictions cost nothing; missing reasoning does.
+n_workers: 8
+w1_route_cost:   {threads: 0.0, processes: 0.0, async: 0.0, why: "Tôi dự đoán Processes phù hợp vì workload chủ yếu tính toán CPU."}
+w2_checksum:     {threads: 0.0, processes: 0.0, async: 0.0, why: "Tôi dự đoán Processes phù hợp vì checksum cần xử lý dữ liệu và có thể tận dụng nhiều nhân CPU."}
+w3_remote_call:  {threads: 0.0, processes: 0.0, async: 0.0, why: "Tôi dự đoán Async phù hợp vì phần lớn thời gian chờ phản hồi từ dịch vụ từ xa."}
